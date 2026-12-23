@@ -445,3 +445,12 @@ def test_a_second_start_uses_the_open_copy(tmp_path, monkeypatch):
     finally:
         first.terminate()
         first.wait(10)
+
+
+@pytest.mark.parametrize("name", ["Sales #1", "50% off?", "سیلز رپورٹ", "a b & c"])
+def test_downloads_work_with_any_table_name(client, name):
+    id = client.post("/api/sample", json={"id": "staff"}).json()["tables"][0]["id"]
+    client.post(f"/api/tables/{id}/rename", json={"name": name})
+    out = client.post(f"/api/tables/{id}/export", json={"format": "csv"}).json()
+    got = client.get(out["url"])
+    assert got.status_code == 200 and len(got.content) == out["size"] and "#" not in out["url"] and " " not in out["url"]

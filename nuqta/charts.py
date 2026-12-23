@@ -244,6 +244,12 @@ def waterfall(p, df, c):
 # ========================================================================= trend
 
 
+def date_ticks(c, df, x):
+    """Few enough dates along the bottom that they never run into each other."""
+    if kind_of(df[x]) == "date":
+        c.add("import matplotlib.dates as mdates", "ticks = mdates.AutoDateLocator(minticks=3, maxticks=7)", "ax.xaxis.set_major_locator(ticks)", "ax.xaxis.set_major_formatter(mdates.AutoDateFormatter(ticks))")
+
+
 @chart("line", "Line chart", "Trend", "How something changes over time",
        [column("x", "Across", kinds="date number text", help="Usually a date."), columns("y", "Values", kinds="number", optional=True, default="none", help="Leave empty to count rows."), choice("agg", "Show the", AGGS[:8]), column("hue", "One line for each", kinds="text bool", optional=True),
         choice("period", "Group dates by", PERIODS, only_if_date="x"), f("flag", "markers", "Dots on the line", default=False), f("flag", "area", "Fill below the line", default=False)])
@@ -281,6 +287,7 @@ def line(p, df, c):
     if kind == "text":
         c.add("plt.setp(ax.get_xticklabels(), rotation=40, ha='right', rotation_mode='anchor')")
     label = (AGG_WORDS[how] + " of " + (ys[0] if len(ys) == 1 else "values")) if ys else "Rows"
+    date_ticks(c, df, x)
     when = {"h": "hour", "D": "day", "W": "week", "MS": "month", "QS": "quarter", "YS": "year"}.get(per or "")
     c.title, c.x, c.y = f"{label} by {when or x}" + (f" for each {hue}" if hue else ""), x, label
 
@@ -301,6 +308,7 @@ def area(p, df, c):
         label = "Share (%)"
     c.need_short()
     c.add("ax.stackplot(table.index, table.T.to_numpy(), labels=table.columns.astype(str), colors=colors, alpha=0.9, lw=0)", "ax.margins(x=0)", "ax.yaxis.set_major_formatter(short)", f"ax.legend(title={hue!r}, frameon=False, bbox_to_anchor=(1.01, 1), loc='upper left')")
+    date_ticks(c, df, x)
     c.title, c.x, c.y = f"{label} over time by {hue}", x, label
 
 

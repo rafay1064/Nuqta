@@ -11,6 +11,7 @@ import time
 import zipfile
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from fastapi import Body, FastAPI, File, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
@@ -63,7 +64,7 @@ def create_app(workspace: Workspace | None = None, public: bool = False, desktop
         folder = outbox / new_id()
         folder.mkdir()
         write(folder / name)
-        return {"url": f"/api/files/{folder.name}/{name}", "name": name, "size": (folder / name).stat().st_size}
+        return {"url": f"/api/files/{folder.name}/{quote(name)}", "name": name, "size": (folder / name).stat().st_size}
 
     def brief(d: Dataset) -> Json:
         return {"id": d.id, "name": d.name, "var": d.var, "origin": d.source.origin}

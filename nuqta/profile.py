@@ -55,7 +55,11 @@ def column_profile(s: pd.Series, name: str) -> dict[str, Any]:
         yes = int(v.astype(bool).sum())
         out.update(true=yes, false=len(v) - yes)
         out["spark"] = [yes, len(v) - yes]
-    top = v.astype(str).value_counts().head(8) if kind != "date" else v.value_counts().head(8)
+    if kind == "number":  # 31, not 31.0
+        top = v.value_counts().head(8)
+        top.index = [f"{float(k):.15g}" for k in top.index]
+    else:
+        top = v.astype(str).value_counts().head(8) if kind != "date" else v.value_counts().head(8)
     out["top"] = [{"value": cell(k)[:10] if kind == "date" and out.get("date_only") else cell(k), "count": int(c)} for k, c in top.items()]
     out["mode"] = out["top"][0]["value"] if out["top"] else None
     if kind == "text":

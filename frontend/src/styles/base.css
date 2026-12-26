@@ -1,0 +1,103 @@
+/* Nuqta: indigo and paper from the logo, gold for the one thing to notice, madder for what is wrong. */
+/* Digits of one width, for anything that stands in a column. Made by packaging/make_figures.py. */
+@font-face { font-family: 'Nuqta Figures'; src: url('../fonts/figures-400.woff2') format('woff2'); font-weight: 200 500; font-display: swap; unicode-range: U+30-39; }
+@font-face { font-family: 'Nuqta Figures'; src: url('../fonts/figures-600.woff2') format('woff2'); font-weight: 501 649; font-display: swap; unicode-range: U+30-39; }
+@font-face { font-family: 'Nuqta Figures'; src: url('../fonts/figures-700.woff2') format('woff2'); font-weight: 650 900; font-display: swap; unicode-range: U+30-39; }
+
+:root {
+  --ground: #eceff6;
+  --surface: #ffffff;
+  --sunk: #e1e6f1;
+  --hover: rgba(34, 53, 111, 0.055);
+  --select: rgba(34, 53, 111, 0.13);
+  --ink: #141c33;
+  --soft: #465170;
+  --faint: #5f6a86;
+  --line: #d5dbe8;
+  --edge: #b9c2d6;
+  --accent: #22356f;
+  --on-accent: #ffffff;
+  --accent-deep: #17264f;
+  --gold: #eea82a;
+  --gold-soft: #fdf1d9;
+  --gold-ink: #7d4f00;
+  --red: #b02a3c;
+  --red-soft: #fbe9eb;
+  --teal: #0f6470;
+  --green: #28704c;
+  --lift: 0 1px 2px rgba(20, 28, 51, 0.06), 0 10px 32px -8px rgba(20, 28, 51, 0.22);
+  --rise: 0 1px 2px rgba(20, 28, 51, 0.1), 0 1px 5px rgba(20, 28, 51, 0.06);
+  --sans: 'Mona Sans Variable', 'Segoe UI', system-ui, sans-serif;
+  --figures: 'Nuqta Figures', var(--sans);
+  --mono: 'JetBrains Mono Variable', ui-monospace, Consolas, monospace;
+  --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --spring: cubic-bezier(0.34, 1.45, 0.5, 1);
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --ground: #0f1529;
+  --surface: #171f3a;
+  --sunk: #0a0f20;
+  --hover: rgba(169, 187, 245, 0.08);
+  --select: rgba(169, 187, 245, 0.2);
+  --ink: #edf0fa;
+  --soft: #b6c0dc;
+  --faint: #95a0c1;
+  --line: #2a345a;
+  --edge: #46527e;
+  --accent: #a9bbf5;
+  --on-accent: #0f1529;
+  --accent-deep: #c6d2fa;
+  --gold: #f3b440;
+  --gold-soft: #3a2f1a;
+  --gold-ink: #f3c367;
+  --red: #f58b98;
+  --red-soft: #3b1e2d;
+  --teal: #6cc3cf;
+  --green: #74c79b;
+  --lift: 0 0 0 1px rgba(169, 187, 245, 0.08), 0 16px 40px -8px rgba(0, 0, 0, 0.6);
+  --rise: 0 1px 3px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font: 400 14px/1.5 var(--sans);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1, h2, h3 { font-weight: 650; line-height: 1.25; text-wrap: balance; }
+h2 { font-size: 19px; font-stretch: 108%; letter-spacing: -0.01em; }
+h3 { font-size: 13px; color: var(--soft); font-weight: 600; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+button:disabled { cursor: default; }
+a { color: var(--accent); }
+code, pre, kbd, .mono { font-family: var(--mono); }
+pre { margin: 0; font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--sunk); border-radius: 8px; padding: 12px 14px; }
+img { display: block; max-width: 100%; }
+svg { flex: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+::selection { background: var(--select); }
+
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.soft { color: var(--soft); }
+.grow { flex: 1; }
+.stack { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.between { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.scroll { overflow: auto; }
+
+* { scrollbar-width: thin; scrollbar-color: var(--edge) transparent; }
+
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { z-index: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .toast-time { animation-duration: 9s !important; }
+}

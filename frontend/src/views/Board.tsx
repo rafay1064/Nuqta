@@ -1,4 +1,4 @@
-import { Download, GripVertical, MoreHorizontal, Pencil, Plus } from 'lucide-react'
+import { Download, FileSpreadsheet, GripVertical, MoreHorizontal, Pencil, Plus } from 'lucide-react'
 import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, useVelocity } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { api, download } from '../api'
@@ -63,6 +63,7 @@ export function Board() {
         <input className="board-title" aria-label="Dashboard title" value={title} size={Math.max(8, title.length)} onChange={(e) => { setTitle(e.target.value); localStorage.setItem('nuqta-board', e.target.value) }} />
         <span className="grow" />
         <button type="button" className="btn btn-quiet" onClick={() => setAdding(true)}><Plus size={15} />Add a number</button>
+        {items.length > 0 && <ProgressButton onRun={() => attempt(async () => download(await api('board/export/xlsx', { title })))} busy="Building" done="Saved"><FileSpreadsheet size={15} />Save linked workbook</ProgressButton>}
         {items.length > 0 && <ProgressButton onRun={() => attempt(async () => download(await api('board/export', { title })))} busy="Drawing" done="Saved"><Download size={15} />Save as web page</ProgressButton>}
       </header>
       {!items.length && (

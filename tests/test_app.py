@@ -255,6 +255,51 @@ def test_everything_survives_a_restart(client, ws):
     assert again.df["score"].isna().sum() == 1
 
 
+def test_dashboard_workbook_has_linked_charts_and_kpis(client):
+    table = put(client, pd.DataFrame({"city": ["Karachi", "Lahore", "Karachi"], "team": ["A", "A", "B"], "sales": [10, 20, 15]}), "sales")
+    board = [
+        {"dataset": table, "kind": "kpi", "type": "kpi", "params": {"how": "sum", "column": "sales"}, "title": "Total sales"},
+        {"dataset": table, "kind": "chart", "type": "bar", "params": {"x": "city", "y": "sales", "agg": "sum", "hue": "team", "mode": "share"}, "title": "Sales by city"},
+    ]
+    assert client.put("/api/board", json={"items": board}).status_code == 200
+
+    response = client.post("/api/board/export/xlsx", json={"title": "My dashboard"})
+    assert response.status_code == 200, response.json()
+    content = client.get(response.json()["url"]).content
+    with zipfile.ZipFile(io.BytesIO(content)) as workbook:
+        files = set(workbook.namelist())
+        assert "xl/charts/chart1.xml" in files
+        assert "xl/tables/table1.xml" in files
+        workbook_xml = workbook.read("xl/workbook.xml").decode()
+        dashboard_xml = workbook.read("xl/worksheets/sheet1.xml").decode()
+        chart_xml = workbook.read("xl/charts/chart1.xml").decode()
+        table_xml = workbook.read("xl/tables/table1.xml").decode()
+        shared_strings = workbook.read("xl/sharedStrings.xml").decode()
+    assert 'name="Dashboard"' in workbook_xml
+    assert "Total sales" in shared_strings and "SUM(NuqtaData1Column2)" in dashboard_xml
+    assert "SUMIFS(NuqtaData1Column2,NuqtaData1Column0,AD2,NuqtaData1Column1,AE$1)" in dashboard_xml
+    assert "Sales by city" in chart_xml and "Dashboard!$" in chart_xml and 'grouping val="percentStacked"' in chart_xml
+    assert chart_xml.count("<c:ser>") == 2
+    assert 'name="NuqtaData1"' in table_xml
+    assert "NuqtaRow" in table_xml and "calculatedColumnFormula>1" in table_xml
+    assert "OFFSET('Data - sales'!$C$2" in workbook_xml
+
+
+def test_dashboard_workbook_exports_every_chart_type(client, mixed):
+    table = put(client, mixed, "mixed")
+    items = [
+        {"dataset": table, "kind": "chart", "type": kind, "params": guess(chart.fields, mixed), "title": chart.title}
+        for kind, chart in charts.CHARTS.items()
+    ]
+    assert client.put("/api/board", json={"items": items}).status_code == 200
+    response = client.post("/api/board/export/xlsx", json={"title": "All charts"})
+    assert response.status_code == 200, response.json()
+    with zipfile.ZipFile(io.BytesIO(client.get(response.json()["url"]).content)) as workbook:
+        charts_in_workbook = [name for name in workbook.namelist() if name.startswith("xl/charts/chart") and name.endswith(".xml")]
+        assert len(charts_in_workbook) == len(charts.CHARTS)
+        assert all("<c:plotVisOnly" not in workbook.read(name).decode() for name in charts_in_workbook)
+
+
 def test_other_websites_cannot_reach_the_app(client):
     assert client.get("/api/boot", headers={"host": "evil.example"}).status_code == 403
     assert client.post("/api/sample", json={"id": "orders"}, headers={"x-nuqta": ""}).status_code == 403

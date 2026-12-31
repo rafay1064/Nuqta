@@ -33,7 +33,7 @@ No data at hand? The start page has three practice files.
 - **Draws** 25 kinds of chart with matplotlib and seaborn, and suggests the useful ones. Save as PNG, JPG, SVG or PDF.
 - **Answers** 12 analysis questions in plain words: group comparison, correlation, regression, key drivers, trend, forecast, segments, ABC analysis and more.
 - **Runs SQL** across all open tables, with ready-made queries. The **Python** page has pandas, NumPy, matplotlib and seaborn loaded.
-- **Builds a dashboard** from charts and single numbers, and saves it as a web page.
+- **Builds a dashboard** from charts and single numbers, and saves it as a web page or as an `.xlsx` copy with a `Dashboard` sheet and linked Excel charts that update when the copied data changes. The workbook includes the current data for its charts; specialized Nuqta visuals use the closest native Excel chart, and the original input file is left untouched.
 - **Remembers every step.** Undo, redo, go back to any moment, or save the steps as a recipe and run them on next month's file.
 - **Saves** to Excel, CSV, Parquet, SQL and eight other formats, or as a report, a Jupyter notebook, a Python script or a whole project.
 

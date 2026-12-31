@@ -17,7 +17,7 @@ from fastapi import Body, FastAPI, File, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import __version__, analysis, charts, console, database, exporters, loaders, ops, report, samples, sql
+from . import __version__, analysis, charts, console, dashboard, database, exporters, loaders, ops, report, samples, sql
 from .core import UserError, cell, kind_of, plural
 from .ops.base import AGGS, KIND_OPS, OP_WORDS
 from .workspace import Dataset, Workspace, change_summary, new_id
@@ -467,6 +467,11 @@ def create_app(workspace: Workspace | None = None, public: bool = False, desktop
     def export_board(body: Json = Body(...)):
         title = str(body.get("title") or "Dashboard")
         return deliver(f"{exporters.safe_name(title)}.html", lambda p: p.write_text(report.board_report(ws, title), encoding="utf-8"))
+
+    @app.post("/api/board/export/xlsx")
+    def export_board_xlsx(body: Json = Body(...)):
+        title = str(body.get("title") or "Dashboard")
+        return deliver(f"{exporters.safe_name(title)}.xlsx", lambda p: dashboard.export_dashboard(ws, p, title))
 
     @app.get("/api/files/{folder}/{name}")
     def files(folder: str, name: str):
